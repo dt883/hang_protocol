@@ -214,6 +214,293 @@
       }, [active]);
     }
 
+    // ── STRENGTH (antagonist + general) ──
+    // Two short sessions a week, done AFTER climbing on two of your three
+    // climbing days, so rest days stay rest days. Pulling is already covered
+    // by climbing, so this is pushing, shoulder stability, forearm/elbow
+    // balance, legs and core.
+    const KINDS = {
+      push:     { label: "Antagonist Push", color: "#fb923c" },
+      legs:     { label: "Legs",            color: "#4ade80" },
+      shoulder: { label: "Shoulder Health", color: "#facc15" },
+      forearm:  { label: "Forearm / Elbow", color: "#60a5fa" },
+      core:     { label: "Core",            color: "#e879f9" },
+    };
+
+    const STRENGTH = {
+      A: {
+        title: "Push + Squat",
+        exercises: [
+          {
+            id: "a1", kind: "push", name: "Push-Up",
+            sets: 3, reps: "6–12", rest: 90,
+            load: "Bodyweight. Once 3×12 is easy, add a weight vest / plate on your back, or switch to dumbbell bench press.",
+            cue: "Hands just outside shoulders, elbows ~45° from your body. Chest to a fist's height off the floor. At the top, keep pushing until your shoulder blades spread apart (protract) — that's the bit climbers lack.",
+          },
+          {
+            id: "a2", kind: "legs", name: "Goblet Squat",
+            sets: 3, reps: "8–10", rest: 90,
+            load: "Dumbbell or kettlebell held at the chest. Progress to Bulgarian split squats when the heaviest bell gets easy.",
+            cue: "Sit down between your heels as deep as you can with a flat back. Deep hip and knee range is what gets you onto high steps and rock-overs.",
+          },
+          {
+            id: "a3", kind: "shoulder", name: "Band External Rotation",
+            sets: 2, reps: "15", rest: 45,
+            load: "Light band — this should never be hard.",
+            cue: "Elbow pinned to your side (tuck a towel under it), bent 90°. Rotate the forearm out, then take 3s to come back. Keeps the rotator cuff balanced against all the internal rotation from climbing.",
+          },
+          {
+            id: "a4", kind: "forearm", name: "Reverse Wrist Curl",
+            sets: 2, reps: "15", rest: 45,
+            load: "Light dumbbell (2–5 kg). Slow and controlled.",
+            cue: "Forearm resting on a bench or your thigh, palm DOWN, wrist off the edge. Lift the back of the hand up, 3s down. Trains the wrist extensors, which take a beating on crimps and are where tennis elbow lives.",
+          },
+          {
+            id: "a5", kind: "core", name: "Dead Bug",
+            sets: 3, reps: "8 / side", rest: 60,
+            load: "Bodyweight. Progress to ab-wheel rollouts.",
+            cue: "On your back, arms up, knees over hips. Press your lower back into the floor and keep it there while you lower the opposite arm and leg. Slow — this is about tension, not speed.",
+          },
+        ],
+      },
+      B: {
+        title: "Press + Hinge",
+        exercises: [
+          {
+            id: "b1", kind: "push", name: "Dumbbell Overhead Press",
+            sets: 3, reps: "6–10", rest: 90,
+            load: "Pick a weight where the last rep of each set is hard but clean. Half-kneeling is easier on the lower back.",
+            cue: "Ribs down, glutes squeezed. Press up and slightly back until biceps are by your ears, then shrug up a touch at the top. Builds the overhead pushing strength you need for mantles and presses.",
+          },
+          {
+            id: "b2", kind: "legs", name: "Romanian Deadlift",
+            sets: 3, reps: "8", rest: 90,
+            load: "Dumbbells or a barbell. Use straps if your grip is cooked from climbing — the point is the hamstrings, not your fingers.",
+            cue: "Soft knees, push your hips back until you feel a big hamstring stretch, flat back the whole way. Strong hamstrings = better heel hooks and a healthier lower back.",
+          },
+          {
+            id: "b3", kind: "shoulder", name: "Prone Y-T-W",
+            sets: 2, reps: "8 each", rest: 45,
+            load: "No weight to start; add 1–2 kg plates later.",
+            cue: "Lie face-down on an incline bench. Lift arms into a Y, then a T, then a W, thumbs up, squeezing the shoulder blades down and back. Hold each top position 1–2s. Swap for band face pulls if you prefer.",
+          },
+          {
+            id: "b4", kind: "forearm", name: "Pronation / Supination",
+            sets: 2, reps: "12 each way", rest: 45,
+            load: "Hammer or a dumbbell loaded on one end. Choke up on the handle to make it easier.",
+            cue: "Forearm resting on your thigh, elbow at 90°. Slowly rotate palm-down, then palm-up, controlling it the whole way. Balances the forearm against all the gripping and helps keep elbows happy.",
+          },
+          {
+            id: "b5", kind: "core", name: "Side Plank",
+            sets: 2, reps: "30s / side", rest: 45,
+            load: "Bodyweight. Progress by raising the top leg or adding time.",
+            cue: "Elbow under shoulder, body in a straight line, hips high. Lateral core is what keeps your hips into the wall on steep ground.",
+          },
+        ],
+      },
+    };
+
+    const WEEK = [
+      { day: "MON", what: "Climb", detail: "Hangs as warm-up → climb → Strength A" },
+      { day: "TUE", what: "Rest",  detail: "" },
+      { day: "WED", what: "Climb", detail: "Hangs as warm-up → climb (your hardest day: no strength)" },
+      { day: "THU", what: "Rest",  detail: "" },
+      { day: "FRI", what: "Climb", detail: "Hangs as warm-up → climb → Strength B" },
+      { day: "SAT", what: "Rest",  detail: "Optional: 10 min easy mobility" },
+      { day: "SUN", what: "Rest",  detail: "" },
+    ];
+
+    const LAST_KEY = "nohang.strength.last";
+
+    function loadLast() {
+      try { return JSON.parse(localStorage.getItem(LAST_KEY)); } catch (e) { return null; }
+    }
+
+    function InfoBox({ color, label, children, last }) {
+      return (
+        <div style={{ background: "#111", border: "1px solid #222", borderRadius: 8, padding: "14px 16px", marginBottom: last ? 28 : 12, fontSize: "0.72rem", color: "#888", lineHeight: 1.7 }}>
+          <span style={{ color }}>{label}: </span>{children}
+        </div>
+      );
+    }
+
+    function StrengthView({ cue, unlock }) {
+      const [last, setLast] = useState(loadLast);
+      const [day, setDay] = useState(() => (loadLast()?.day === "A" ? "B" : "A"));
+      const [done, setDone] = useState({});
+      const [open, setOpen] = useState(null);
+      const [rest, setRest] = useState(null); // { deadline, duration, next }
+      const [, setFrame] = useState(0);
+      const lastBeep = useRef(null);
+
+      const plan = STRENGTH[day];
+
+      useEffect(() => {
+        if (!rest) return;
+        const tickRest = () => {
+          const left = rest.deadline - performance.now();
+          if (left <= 0) { cue("go"); setRest(null); return; }
+          const sec = Math.ceil(left / 1000);
+          if (sec <= COUNTDOWN_BEEPS && lastBeep.current !== sec) { lastBeep.current = sec; cue("tick"); }
+          setFrame(f => f + 1);
+        };
+        const id = setInterval(tickRest, 200);
+        document.addEventListener("visibilitychange", tickRest);
+        return () => { clearInterval(id); document.removeEventListener("visibilitychange", tickRest); };
+      }, [rest, cue]);
+
+      useWakeLock(!!rest);
+
+      const switchDay = (d) => {
+        if (d === day) return;
+        const anyDone = Object.values(done).some(n => n > 0);
+        if (anyDone && !window.confirm("Switch day? Your ticked sets will be cleared.")) return;
+        setDay(d); setDone({}); setOpen(null); setRest(null);
+      };
+
+      const tapSet = (ex, exIdx, i) => {
+        unlock();
+        const count = done[ex.id] || 0;
+        if (i < count) { setDone({ ...done, [ex.id]: i }); return; } // undo back to this set
+        const newCount = i + 1;
+        setDone({ ...done, [ex.id]: newCount });
+        const lastEx = exIdx === plan.exercises.length - 1;
+        if (newCount >= ex.sets && lastEx) { setRest(null); return; }
+        const nextName = newCount < ex.sets ? `${ex.name} — set ${newCount + 1}` : plan.exercises[exIdx + 1].name;
+        lastBeep.current = null;
+        setRest({ deadline: performance.now() + ex.rest * 1000, duration: ex.rest, next: nextName });
+        if (newCount >= ex.sets && !lastEx) setOpen(plan.exercises[exIdx + 1].id);
+      };
+
+      const totalSets = plan.exercises.reduce((s, ex) => s + ex.sets, 0);
+      const doneSets = plan.exercises.reduce((s, ex) => s + Math.min(ex.sets, done[ex.id] || 0), 0);
+
+      const finishDay = () => {
+        const entry = { day, date: new Date().toISOString() };
+        try { localStorage.setItem(LAST_KEY, JSON.stringify(entry)); } catch (e) {}
+        setLast(entry);
+        cue("done");
+        setDone({}); setOpen(null); setRest(null);
+        setDay(day === "A" ? "B" : "A");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      const restLeft = rest ? Math.max(0, rest.deadline - performance.now()) : 0;
+
+      return (
+        <div className="fade-in" style={{ maxWidth: 480, width: "100%", padding: "32px 20px", paddingBottom: rest ? 120 : 32 }}>
+          <div style={{ fontFamily: "'Unbounded', sans-serif", fontSize: "2rem", lineHeight: 1.1, marginBottom: 8 }}>
+            Strength<br /><span style={{ color: "#60a5fa" }}>& Antagonists</span>
+          </div>
+          <div style={{ color: "#888", fontSize: "0.78rem", marginBottom: 24, lineHeight: 1.7 }}>
+            Climbing already trains your pulling and grip. This covers what it misses: pushing, shoulder stability, forearm balance, legs and core. Two ~30 min sessions a week, done <span style={{ color: "#e0e0e0" }}>after</span> climbing.
+          </div>
+
+          {/* Week layout */}
+          <div style={{ fontSize: "0.6rem", color: "#555", letterSpacing: "0.15em", marginBottom: 10 }}>YOUR WEEK</div>
+          <div style={{ background: "#111", border: "1px solid #222", borderRadius: 8, padding: "6px 16px", marginBottom: 12 }}>
+            {WEEK.map(w => (
+              <div key={w.day} style={{ display: "flex", gap: 12, padding: "7px 0", borderBottom: w.day === "SUN" ? "none" : "1px solid #1a1a1a", fontSize: "0.72rem", alignItems: "baseline" }}>
+                <span style={{ width: 32, color: "#555", flexShrink: 0 }}>{w.day}</span>
+                <span style={{ width: 40, flexShrink: 0, color: w.what === "Climb" ? "#fb923c" : "#444" }}>{w.what}</span>
+                <span style={{ color: "#777" }}>{w.detail}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{ fontSize: "0.68rem", color: "#555", lineHeight: 1.7, marginBottom: 28 }}>
+            Any 3 days works — just keep strength off your hardest climbing day and off the day before it. Prefer short gym sessions? Do A and B on two rest days instead, but that costs you a true rest day each.
+          </div>
+
+          {/* Day picker */}
+          <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+            {Object.keys(STRENGTH).map(d => (
+              <button key={d} className="btn" onClick={() => switchDay(d)} style={{ flex: 1, padding: "12px 8px", background: d === day ? "#e0e0e0" : "#111", color: d === day ? "#0a0a0a" : "#666", border: "1px solid #222", fontSize: "0.72rem" }}>
+                Day {d} · {STRENGTH[d].title}
+              </button>
+            ))}
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.65rem", color: "#555", marginBottom: 16, letterSpacing: "0.05em" }}>
+            <span>{last ? `LAST: DAY ${last.day} · ${new Date(last.date).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }).toUpperCase()}` : "NO SESSIONS LOGGED YET"}</span>
+            <span>{doneSets} / {totalSets} SETS</span>
+          </div>
+
+          {/* Exercises */}
+          {plan.exercises.map((ex, exIdx) => {
+            const k = KINDS[ex.kind];
+            const count = done[ex.id] || 0;
+            const complete = count >= ex.sets;
+            const isOpen = open === ex.id;
+            return (
+              <div key={ex.id} style={{ background: "#111", border: `1px solid ${complete ? k.color + "44" : "#1e1e1e"}`, borderRadius: 8, padding: "14px 16px", marginBottom: 10, opacity: complete && !isOpen ? 0.6 : 1, transition: "opacity 0.2s" }}>
+                <div onClick={() => setOpen(isOpen ? null : ex.id)} style={{ cursor: "pointer" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                    <span style={{ fontSize: "0.6rem", letterSpacing: "0.12em", color: k.color }}>{k.label.toUpperCase()}</span>
+                    <span style={{ fontSize: "0.65rem", color: "#444" }}>{isOpen ? "HIDE ▲" : "HOW ▼"}</span>
+                  </div>
+                  <div style={{ fontSize: "0.9rem", fontWeight: 500, color: "#e0e0e0", marginBottom: 2 }}>{ex.name}</div>
+                  <div style={{ fontSize: "0.7rem", color: "#666" }}>{ex.sets} × {ex.reps} · rest {ex.rest}s</div>
+                </div>
+
+                {isOpen && (
+                  <div className="fade-in" style={{ fontSize: "0.72rem", color: "#888", lineHeight: 1.7, marginTop: 12 }}>
+                    <div style={{ marginBottom: 8 }}><span style={{ color: k.color, fontSize: "0.62rem", letterSpacing: "0.08em" }}>FORM · </span>{ex.cue}</div>
+                    <div><span style={{ color: k.color, fontSize: "0.62rem", letterSpacing: "0.08em" }}>LOAD · </span>{ex.load}</div>
+                  </div>
+                )}
+
+                <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                  {Array.from({ length: ex.sets }).map((_, i) => (
+                    <button key={i} className="btn" onClick={() => tapSet(ex, exIdx, i)} style={{ flex: 1, padding: "10px 0", background: i < count ? k.color : "#0a0a0a", color: i < count ? "#0a0a0a" : "#555", border: `1px solid ${i < count ? k.color : "#2a2a2a"}`, fontSize: "0.68rem" }}>
+                      {i < count ? "✓" : `SET ${i + 1}`}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+
+          <button className="btn" onClick={finishDay} disabled={doneSets === 0} style={{ width: "100%", padding: "16px", marginTop: 8, marginBottom: 32, background: doneSets === totalSets ? "#60a5fa" : "#1a1a1a", color: doneSets === totalSets ? "#0a0a0a" : "#666", fontSize: "0.85rem", fontWeight: 600, borderRadius: 6, opacity: doneSets === 0 ? 0.4 : 1 }}>
+            {doneSets === totalSets ? `DAY ${day} DONE ✓` : `LOG DAY ${day} (${doneSets}/${totalSets} SETS)`}
+          </button>
+
+          {/* Rules */}
+          <div style={{ fontSize: "0.6rem", color: "#555", letterSpacing: "0.15em", marginBottom: 10 }}>RULES</div>
+          <InfoBox color="#fb923c" label="EFFORT">
+            Stop every set with ~2 reps still in the tank. Never to failure — the goal is to support your climbing, not compete with it.
+          </InfoBox>
+          <InfoBox color="#4ade80" label="FIRST 2 WEEKS">
+            Go deliberately light — about half what you think you can do. New exercises cause soreness, and sore legs or shoulders will wreck your next climbing session.
+          </InfoBox>
+          <InfoBox color="#facc15" label="PROGRESSION">
+            When you hit the top of the rep range on every set with good form, add the smallest weight jump next time. The shoulder and forearm exercises stay light — add reps or slow the tempo instead.
+          </InfoBox>
+          <InfoBox color="#60a5fa" label="IF CLIMBING SUFFERS">
+            Feeling flat on the wall, or shoulders / elbows achy? Drop to one strength session a week (alternate A and B) for a couple of weeks. Climbing comes first.
+          </InfoBox>
+          <InfoBox color="#e879f9" label="EXTRA PULLING" last>
+            Skip extra pull-ups and rows for now — 3 climbing days plus hangs is already a lot of pulling. Add weighted pull-ups only if you plateau on steep terrain and your elbows are happy.
+          </InfoBox>
+
+          {/* Rest timer bar */}
+          {rest && (
+            <div className="fade-in" style={{ position: "fixed", left: 0, right: 0, bottom: 0, background: "#0f141c", borderTop: "1px solid #60a5fa44", padding: "12px 20px calc(12px + env(safe-area-inset-bottom))", display: "flex", justifyContent: "center" }}>
+              <div style={{ maxWidth: 440, width: "100%", display: "flex", alignItems: "center", gap: 14 }}>
+                <div style={{ fontFamily: "'Unbounded', sans-serif", fontSize: "1.6rem", color: "#60a5fa", minWidth: 80 }}>{formatTime(Math.ceil(restLeft / 1000))}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: "0.6rem", color: "#555", letterSpacing: "0.15em" }}>REST · NEXT</div>
+                  <div style={{ fontSize: "0.75rem", color: "#ccc", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{rest.next}</div>
+                  <div style={{ height: 2, background: "#1a1a1a", borderRadius: 1, marginTop: 6, overflow: "hidden" }}>
+                    <div style={{ height: "100%", width: `${(restLeft / (rest.duration * 1000)) * 100}%`, background: "#60a5fa" }} />
+                  </div>
+                </div>
+                <button className="btn" onClick={() => setRest(null)} style={{ background: "#111", color: "#666", border: "1px solid #222", padding: "10px 12px", fontSize: "0.68rem" }}>SKIP</button>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
     function HangboardApp() {
       const [screen, setScreen] = useState("intro");
       const [, setFrame] = useState(0);
@@ -377,6 +664,20 @@
               </div>
             )}
           </div>
+
+          {/* Section tabs */}
+          {(screen === "intro" || screen === "strength") && (
+            <div style={{ width: "100%", maxWidth: 480, padding: "16px 20px 0", display: "flex", gap: 6 }}>
+              {[["intro", "Hangboard", "#fb923c"], ["strength", "Strength", "#60a5fa"]].map(([id, label, c]) => (
+                <button key={id} className="btn" onClick={() => { setScreen(id); window.scrollTo(0, 0); }} style={{ flex: 1, padding: "10px 8px", background: screen === id ? c + "22" : "transparent", color: screen === id ? c : "#555", border: `1px solid ${screen === id ? c + "66" : "#1e1e1e"}`, fontSize: "0.7rem" }}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* ── STRENGTH ── */}
+          {screen === "strength" && <StrengthView cue={cue} unlock={unlock} />}
 
           {/* ── INTRO ── */}
           {screen === "intro" && (
