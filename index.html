@@ -308,13 +308,13 @@
     };
 
     const WEEK = [
-      { day: "MON", what: "Climb", detail: "Hangs as warm-up → climb → Strength A" },
-      { day: "TUE", what: "Rest",  detail: "" },
-      { day: "WED", what: "Climb", detail: "Hangs as warm-up → climb (your hardest day: no strength)" },
+      { day: "SUN", what: "Climb", detail: "Hangs as warm-up → climb → Strength A" },
+      { day: "MON", what: "Rest",  detail: "" },
+      { day: "TUE", what: "Rest",  detail: "Optional: 10 min easy mobility" },
+      { day: "WED", what: "Climb", detail: "Hangs as warm-up → climb. Go hardest today (2 rest days behind you): no strength" },
       { day: "THU", what: "Rest",  detail: "" },
-      { day: "FRI", what: "Climb", detail: "Hangs as warm-up → climb → Strength B" },
-      { day: "SAT", what: "Rest",  detail: "Optional: 10 min easy mobility" },
-      { day: "SUN", what: "Rest",  detail: "" },
+      { day: "FRI", what: "Climb", detail: "Hangs as warm-up → climb → Strength B (+ optional weighted pull-ups)" },
+      { day: "SAT", what: "Rest",  detail: "" },
     ];
 
     const LAST_KEY = "nohang.strength.last";
@@ -411,7 +411,7 @@
           <div style={{ fontSize: "0.6rem", color: "#555", letterSpacing: "0.15em", marginBottom: 10 }}>YOUR WEEK</div>
           <div style={{ background: "#111", border: "1px solid #222", borderRadius: 8, padding: "6px 16px", marginBottom: 12 }}>
             {WEEK.map(w => (
-              <div key={w.day} style={{ display: "flex", gap: 12, padding: "7px 0", borderBottom: w.day === "SUN" ? "none" : "1px solid #1a1a1a", fontSize: "0.72rem", alignItems: "baseline" }}>
+              <div key={w.day} style={{ display: "flex", gap: 12, padding: "7px 0", borderBottom: w === WEEK[WEEK.length - 1] ? "none" : "1px solid #1a1a1a", fontSize: "0.72rem", alignItems: "baseline" }}>
                 <span style={{ width: 32, color: "#555", flexShrink: 0 }}>{w.day}</span>
                 <span style={{ width: 40, flexShrink: 0, color: w.what === "Climb" ? "#fb923c" : "#444" }}>{w.what}</span>
                 <span style={{ color: "#777" }}>{w.detail}</span>
@@ -419,7 +419,7 @@
             ))}
           </div>
           <div style={{ fontSize: "0.68rem", color: "#555", lineHeight: 1.7, marginBottom: 28 }}>
-            Any 3 days works — just keep strength off your hardest climbing day and off the day before it. Prefer short gym sessions? Do A and B on two rest days instead, but that costs you a true rest day each.
+            Wednesday is your best day to push hardest, since Monday and Tuesday are both rest. Keep Sunday a bit more moderate, as Strength B on Friday only has Saturday to recover. Keep strength off your hardest climbing day and off the day before it. Prefer short gym sessions? Do A and B on two rest days instead, but that costs you a true rest day each.
           </div>
 
           {/* Day picker */}
