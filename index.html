@@ -215,17 +215,17 @@
     }
 
     // ── STRENGTH (antagonist + general) ──
-    // Two short sessions a week, done AFTER climbing on two of your three
-    // climbing days, so rest days stay rest days. Pulling is already covered
-    // by climbing, so this is pushing, shoulder stability, forearm/elbow
-    // balance, legs and core.
+    // Two short sessions a week on rest days (Mon + Sat), keeping climbing
+    // days for climbing. Pulling is already covered by climbing, so this is
+    // pushing, shoulder stability, forearm/elbow balance, legs and core.
+    // Weighted pull-ups are the exception: they load elbows and fingers, so
+    // they ride along on a climbing day (Sun) instead.
     const KINDS = {
       push:     { label: "Antagonist Push", color: "#fb923c" },
       legs:     { label: "Legs",            color: "#4ade80" },
       shoulder: { label: "Shoulder Health", color: "#facc15" },
       forearm:  { label: "Forearm / Elbow", color: "#60a5fa" },
       core:     { label: "Core",            color: "#e879f9" },
-      pull:     { label: "Pull · Optional", color: "#a3a3a3" },
     };
 
     const STRENGTH = {
@@ -268,12 +268,6 @@
         title: "Press + Hinge",
         exercises: [
           {
-            id: "b0", kind: "pull", name: "Weighted Pull-Up", optional: true,
-            sets: 3, reps: "3–5", rest: 180,
-            load: "Once your weight belt arrives. Start light — +5% bodyweight — and add 1–2 kg only when all sets feel smooth. Not counted in the day's set total.",
-            cue: "On the hangboard jugs, from a dead hang with shoulders engaged. Chin over the jugs, 2–3s lowering. Do it first while you're freshest — if your elbows or fingers are tired from the wall, skip it today.",
-          },
-          {
             id: "b1", kind: "push", name: "Pike Push-Up",
             sets: 3, reps: "6–10", rest: 90,
             load: "Floor pike to start. Progress: feet on the bench → wall handstand push-up negatives → full wall HSPU. Dumbbell overhead press is a fine swap.",
@@ -308,13 +302,13 @@
     };
 
     const WEEK = [
-      { day: "SUN", what: "Climb", detail: "Hangs as warm-up → climb → Strength A" },
-      { day: "MON", what: "Rest",  detail: "" },
-      { day: "TUE", what: "Rest",  detail: "Optional: 10 min easy mobility" },
-      { day: "WED", what: "Climb", detail: "Hangs as warm-up → climb. Go hardest today (2 rest days behind you): no strength" },
+      { day: "SUN", what: "Climb", detail: "Hangs as warm-up → climb (+ weighted pull-ups after, once you have the belt)" },
+      { day: "MON", what: "Lift",  detail: "Strength A: 2 days before Wednesday, so any soreness is gone" },
+      { day: "TUE", what: "Rest",  detail: "Full rest: nothing hard the day before your big session" },
+      { day: "WED", what: "Climb", detail: "Hangs as warm-up → climb. Go hardest today" },
       { day: "THU", what: "Rest",  detail: "" },
-      { day: "FRI", what: "Climb", detail: "Hangs as warm-up → climb → Strength B (+ optional weighted pull-ups)" },
-      { day: "SAT", what: "Rest",  detail: "" },
+      { day: "FRI", what: "Climb", detail: "Hangs as warm-up → climb" },
+      { day: "SAT", what: "Lift",  detail: "Strength B: keep it moderate, Sunday is a climb" },
     ];
 
     const LAST_KEY = "nohang.strength.last";
@@ -379,9 +373,8 @@
         if (newCount >= ex.sets && !lastEx) setOpen(plan.exercises[exIdx + 1].id);
       };
 
-      const counted = plan.exercises.filter(ex => !ex.optional);
-      const totalSets = counted.reduce((s, ex) => s + ex.sets, 0);
-      const doneSets = counted.reduce((s, ex) => s + Math.min(ex.sets, done[ex.id] || 0), 0);
+      const totalSets = plan.exercises.reduce((s, ex) => s + ex.sets, 0);
+      const doneSets = plan.exercises.reduce((s, ex) => s + Math.min(ex.sets, done[ex.id] || 0), 0);
 
       const finishDay = () => {
         const entry = { day, date: new Date().toISOString() };
@@ -401,7 +394,7 @@
             Strength<br /><span style={{ color: "#60a5fa" }}>& Antagonists</span>
           </div>
           <div style={{ color: "#888", fontSize: "0.78rem", marginBottom: 24, lineHeight: 1.7 }}>
-            Climbing already trains your pulling and grip. This covers what it misses: pushing, shoulder stability, forearm balance, legs and core. Two ~30 min sessions a week, done <span style={{ color: "#e0e0e0" }}>after</span> climbing. Calisthenics first; dumbbells only where bodyweight can't do the job.
+            Climbing already trains your pulling and grip. This covers what it misses: pushing, shoulder stability, forearm balance, legs and core. Two ~30 min sessions a week on <span style={{ color: "#e0e0e0" }}>rest days</span>. Calisthenics first; dumbbells only where bodyweight can't do the job.
           </div>
           <InfoBox color="#a3a3a3" label="KIT" last>
             Adjustable dumbbells, a bench, the jugs on your hangboard — and a weight belt once it arrives. No gym needed.
@@ -413,13 +406,13 @@
             {WEEK.map(w => (
               <div key={w.day} style={{ display: "flex", gap: 12, padding: "7px 0", borderBottom: w === WEEK[WEEK.length - 1] ? "none" : "1px solid #1a1a1a", fontSize: "0.72rem", alignItems: "baseline" }}>
                 <span style={{ width: 32, color: "#555", flexShrink: 0 }}>{w.day}</span>
-                <span style={{ width: 40, flexShrink: 0, color: w.what === "Climb" ? "#fb923c" : "#444" }}>{w.what}</span>
+                <span style={{ width: 40, flexShrink: 0, color: w.what === "Climb" ? "#fb923c" : w.what === "Lift" ? "#60a5fa" : "#444" }}>{w.what}</span>
                 <span style={{ color: "#777" }}>{w.detail}</span>
               </div>
             ))}
           </div>
           <div style={{ fontSize: "0.68rem", color: "#555", lineHeight: 1.7, marginBottom: 28 }}>
-            Wednesday is your best day to push hardest, since Monday and Tuesday are both rest. Keep Sunday a bit more moderate, as Strength B on Friday only has Saturday to recover. Keep strength off your hardest climbing day and off the day before it. Prefer short gym sessions? Do A and B on two rest days instead, but that costs you a true rest day each.
+            Climbing days stay climbing-only, so lifting goes on rest days. Pushing, legs and core barely use your climbing muscles, so they don't eat into finger and elbow recovery. Keep Tuesday completely free before your hardest day. Short on time one week? The shoulder and forearm exercises are the ones not to skip.
           </div>
 
           {/* Day picker */}
@@ -486,10 +479,10 @@
             When you hit the top of the rep range on every set with good form, add the smallest weight jump next time. The shoulder and forearm exercises stay light — add reps or slow the tempo instead.
           </InfoBox>
           <InfoBox color="#60a5fa" label="IF CLIMBING SUFFERS">
-            Feeling flat on the wall, or shoulders / elbows achy? Drop to one strength session a week (alternate A and B) for a couple of weeks. Climbing comes first.
+            Feeling flat on the wall, or shoulders / elbows achy? Drop to one strength session a week (Monday, alternating A and B) for a couple of weeks. Climbing comes first.
           </InfoBox>
-          <InfoBox color="#e879f9" label="WEIGHTED PULL-UPS" last>
-            Climbing plus hangs is already a lot of pulling, so they're optional and once a week only (Day B). Start them once the belt arrives, keep 1–2 reps in reserve, and drop them first if your elbows complain. Never on your hardest climbing day.
+          <InfoBox color="#e879f9" label="WEIGHTED PULL-UPS (SUNDAY)" last>
+            Once the belt arrives: after Sunday's climb, on the hangboard jugs, 3 × 3–5 reps with 3 min rest. Start at +5% bodyweight and add 1–2 kg only when every set feels smooth. Dead hang with shoulders engaged, chin over, 2–3s down. They stay on a climbing day so your rest days stay rest for your elbows and fingers. Skip them if you're wrecked from the wall, and drop them first if your elbows complain.
           </InfoBox>
 
           {/* Rest timer bar */}
