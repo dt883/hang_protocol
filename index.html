@@ -225,6 +225,7 @@
       shoulder: { label: "Shoulder Health", color: "#facc15" },
       forearm:  { label: "Forearm / Elbow", color: "#60a5fa" },
       core:     { label: "Core",            color: "#e879f9" },
+      pull:     { label: "Pull · Optional", color: "#a3a3a3" },
     };
 
     const STRENGTH = {
@@ -234,20 +235,20 @@
           {
             id: "a1", kind: "push", name: "Push-Up",
             sets: 3, reps: "6–12", rest: 90,
-            load: "Bodyweight. Once 3×12 is easy, add a weight vest / plate on your back, or switch to dumbbell bench press.",
+            load: "Bodyweight. Once 3×12 is easy, progress: feet up on the bench (decline) → archer push-ups → pseudo-planche push-ups (hands by your hips, lean forward).",
             cue: "Hands just outside shoulders, elbows ~45° from your body. Chest to a fist's height off the floor. At the top, keep pushing until your shoulder blades spread apart (protract) — that's the bit climbers lack.",
           },
           {
-            id: "a2", kind: "legs", name: "Goblet Squat",
-            sets: 3, reps: "8–10", rest: 90,
-            load: "Dumbbell or kettlebell held at the chest. Progress to Bulgarian split squats when the heaviest bell gets easy.",
-            cue: "Sit down between your heels as deep as you can with a flat back. Deep hip and knee range is what gets you onto high steps and rock-overs.",
+            id: "a2", kind: "legs", name: "Bulgarian Split Squat",
+            sets: 3, reps: "8 / leg", rest: 90,
+            load: "Bodyweight to start. Add dumbbells in each hand once 3×10 is easy. Long-term calisthenics goal: pistol squats.",
+            cue: "Rear foot on the bench, front foot far enough out that you can drop straight down. Go deep — back knee near the floor, torso slightly forward. Deep single-leg strength is what gets you onto high steps and rock-overs.",
           },
           {
-            id: "a3", kind: "shoulder", name: "Band External Rotation",
-            sets: 2, reps: "15", rest: 45,
-            load: "Light band — this should never be hard.",
-            cue: "Elbow pinned to your side (tuck a towel under it), bent 90°. Rotate the forearm out, then take 3s to come back. Keeps the rotator cuff balanced against all the internal rotation from climbing.",
+            id: "a3", kind: "shoulder", name: "Side-Lying External Rotation",
+            sets: 2, reps: "15 / arm", rest: 45,
+            load: "Lightest dumbbell setting (1–3 kg). This should never feel hard.",
+            cue: "Lie on your side on the bench or floor, top elbow pinned to your ribs (rolled towel under it), bent 90°. Rotate the forearm up toward the ceiling, then take 3s to lower. Keeps the rotator cuff balanced against all the internal rotation from climbing.",
           },
           {
             id: "a4", kind: "forearm", name: "Reverse Wrist Curl",
@@ -258,7 +259,7 @@
           {
             id: "a5", kind: "core", name: "Dead Bug",
             sets: 3, reps: "8 / side", rest: 60,
-            load: "Bodyweight. Progress to ab-wheel rollouts.",
+            load: "Bodyweight. Progress to hollow-body holds (3 × 20–30s), then L-sit on the floor or bench edge.",
             cue: "On your back, arms up, knees over hips. Press your lower back into the floor and keep it there while you lower the opposite arm and leg. Slow — this is about tension, not speed.",
           },
         ],
@@ -267,27 +268,33 @@
         title: "Press + Hinge",
         exercises: [
           {
-            id: "b1", kind: "push", name: "Dumbbell Overhead Press",
-            sets: 3, reps: "6–10", rest: 90,
-            load: "Pick a weight where the last rep of each set is hard but clean. Half-kneeling is easier on the lower back.",
-            cue: "Ribs down, glutes squeezed. Press up and slightly back until biceps are by your ears, then shrug up a touch at the top. Builds the overhead pushing strength you need for mantles and presses.",
+            id: "b0", kind: "pull", name: "Weighted Pull-Up", optional: true,
+            sets: 3, reps: "3–5", rest: 180,
+            load: "Once your weight belt arrives. Start light — +5% bodyweight — and add 1–2 kg only when all sets feel smooth. Not counted in the day's set total.",
+            cue: "On the hangboard jugs, from a dead hang with shoulders engaged. Chin over the jugs, 2–3s lowering. Do it first while you're freshest — if your elbows or fingers are tired from the wall, skip it today.",
           },
           {
-            id: "b2", kind: "legs", name: "Romanian Deadlift",
-            sets: 3, reps: "8", rest: 90,
-            load: "Dumbbells or a barbell. Use straps if your grip is cooked from climbing — the point is the hamstrings, not your fingers.",
-            cue: "Soft knees, push your hips back until you feel a big hamstring stretch, flat back the whole way. Strong hamstrings = better heel hooks and a healthier lower back.",
+            id: "b1", kind: "push", name: "Pike Push-Up",
+            sets: 3, reps: "6–10", rest: 90,
+            load: "Floor pike to start. Progress: feet on the bench → wall handstand push-up negatives → full wall HSPU. Dumbbell overhead press is a fine swap.",
+            cue: "Hips high, body in an upside-down V. Lower the top of your head to a spot in front of your hands (making a triangle), then press back up and away. Builds the overhead pushing you need for mantles and presses.",
+          },
+          {
+            id: "b2", kind: "legs", name: "Single-Leg Romanian Deadlift",
+            sets: 3, reps: "8 / leg", rest: 90,
+            load: "One dumbbell in the opposite hand to the standing leg. Go heavier as balance improves.",
+            cue: "Soft standing knee, hinge at the hip and let the free leg float back until your body is near horizontal, flat back the whole way. Strong hamstrings = better heel hooks and a healthier lower back.",
           },
           {
             id: "b3", kind: "shoulder", name: "Prone Y-T-W",
             sets: 2, reps: "8 each", rest: 45,
             load: "No weight to start; add 1–2 kg plates later.",
-            cue: "Lie face-down on an incline bench. Lift arms into a Y, then a T, then a W, thumbs up, squeezing the shoulder blades down and back. Hold each top position 1–2s. Swap for band face pulls if you prefer.",
+            cue: "Lie face-down on the bench (or the floor). Lift arms into a Y, then a T, then a W, thumbs up, squeezing the shoulder blades down and back. Hold each top position 1–2s.",
           },
           {
             id: "b4", kind: "forearm", name: "Pronation / Supination",
             sets: 2, reps: "12 each way", rest: 45,
-            load: "Hammer or a dumbbell loaded on one end. Choke up on the handle to make it easier.",
+            load: "Adjustable dumbbell handle with plates on ONE end only. Choke up on the handle to make it easier.",
             cue: "Forearm resting on your thigh, elbow at 90°. Slowly rotate palm-down, then palm-up, controlling it the whole way. Balances the forearm against all the gripping and helps keep elbows happy.",
           },
           {
@@ -372,8 +379,9 @@
         if (newCount >= ex.sets && !lastEx) setOpen(plan.exercises[exIdx + 1].id);
       };
 
-      const totalSets = plan.exercises.reduce((s, ex) => s + ex.sets, 0);
-      const doneSets = plan.exercises.reduce((s, ex) => s + Math.min(ex.sets, done[ex.id] || 0), 0);
+      const counted = plan.exercises.filter(ex => !ex.optional);
+      const totalSets = counted.reduce((s, ex) => s + ex.sets, 0);
+      const doneSets = counted.reduce((s, ex) => s + Math.min(ex.sets, done[ex.id] || 0), 0);
 
       const finishDay = () => {
         const entry = { day, date: new Date().toISOString() };
@@ -393,8 +401,11 @@
             Strength<br /><span style={{ color: "#60a5fa" }}>& Antagonists</span>
           </div>
           <div style={{ color: "#888", fontSize: "0.78rem", marginBottom: 24, lineHeight: 1.7 }}>
-            Climbing already trains your pulling and grip. This covers what it misses: pushing, shoulder stability, forearm balance, legs and core. Two ~30 min sessions a week, done <span style={{ color: "#e0e0e0" }}>after</span> climbing.
+            Climbing already trains your pulling and grip. This covers what it misses: pushing, shoulder stability, forearm balance, legs and core. Two ~30 min sessions a week, done <span style={{ color: "#e0e0e0" }}>after</span> climbing. Calisthenics first; dumbbells only where bodyweight can't do the job.
           </div>
+          <InfoBox color="#a3a3a3" label="KIT" last>
+            Adjustable dumbbells, a bench, the jugs on your hangboard — and a weight belt once it arrives. No gym needed.
+          </InfoBox>
 
           {/* Week layout */}
           <div style={{ fontSize: "0.6rem", color: "#555", letterSpacing: "0.15em", marginBottom: 10 }}>YOUR WEEK</div>
@@ -477,8 +488,8 @@
           <InfoBox color="#60a5fa" label="IF CLIMBING SUFFERS">
             Feeling flat on the wall, or shoulders / elbows achy? Drop to one strength session a week (alternate A and B) for a couple of weeks. Climbing comes first.
           </InfoBox>
-          <InfoBox color="#e879f9" label="EXTRA PULLING" last>
-            Skip extra pull-ups and rows for now — 3 climbing days plus hangs is already a lot of pulling. Add weighted pull-ups only if you plateau on steep terrain and your elbows are happy.
+          <InfoBox color="#e879f9" label="WEIGHTED PULL-UPS" last>
+            Climbing plus hangs is already a lot of pulling, so they're optional and once a week only (Day B). Start them once the belt arrives, keep 1–2 reps in reserve, and drop them first if your elbows complain. Never on your hardest climbing day.
           </InfoBox>
 
           {/* Rest timer bar */}
