@@ -30,6 +30,8 @@
       warmup:  { label: "Warm-Up",      color: "#4ade80" },
       tissue:  { label: "Tissue Prep",  color: "#facc15" },
       working: { label: "Working Sets", color: "#fb923c" },
+      repeat:  { label: "Repeaters",    color: "#f87171" },
+      pull:    { label: "Pull Strength", color: "#a78bfa" },
       rest:    { label: "Rest",         color: "#60a5fa" },
       done:    { label: "Done",         color: "#e879f9" },
     };
@@ -91,6 +93,93 @@
       },
     ];
 
+
+    // Board-day protocol: a full finger session that REPLACES a climbing day
+    // when you can't get to the wall. Same no-hang style (feet on the floor),
+    // but with more max sets plus repeaters to stand in for climbing volume.
+    const BOARD_PROTOCOL = [
+      {
+        id: 1,
+        phase: "warmup",
+        name: "Easy Pulls — Half Crimp",
+        grip: "Half Crimp",
+        holdLabel: "35mm",
+        gripDesc: "Four fingers curled over the edge, middle joint bent ~90°. Thumb rests alongside index finger — don't wrap it over.",
+        sets: 4,
+        hangDuration: 7,
+        restBetweenSets: 30,
+        intensity: "30% → 70% effort",
+        note: "Build each set: roughly 30, 45, 60, 70%. There's no wall to warm up on today, so this ramp does that job — don't rush it.",
+      },
+      {
+        id: 2,
+        phase: "tissue",
+        name: "Full Crimp Exposure",
+        grip: "Full Crimp",
+        holdLabel: "20mm",
+        gripDesc: "Fingers fully crimped — middle joint sharply bent, tip joint slightly hyperextended. Thumb OFF. Ease into the load over 2–3 seconds, never yank.",
+        sets: 3,
+        hangDuration: 7,
+        restBetweenSets: 45,
+        intensity: "40–50% effort",
+        note: "Same as on climbing days: light forever, just keeping the pulleys used to the position. Any sharp or localized pain at the base of a finger: stop.",
+      },
+      {
+        id: 3,
+        phase: "working",
+        name: "Max — Half Crimp",
+        grip: "Half Crimp",
+        holdLabel: "20mm",
+        gripDesc: "Four fingers on the 20mm edge, middle joint bent ~90°. Pull DOWN into the hold. Shoulder blades engaged, hips under the board.",
+        sets: 5,
+        hangDuration: 10,
+        restBetweenSets: 150,
+        intensity: "~90% effort",
+        note: "Harder than climbing days — there's no wall after this. Ramp up over 2s, hold steady, never jerk. First two board days: stop after 3 sets (tap SKIP through the rest).",
+      },
+      {
+        id: 4,
+        phase: "working",
+        name: "Max — Open Hand / Drag",
+        grip: "Open Hand",
+        holdLabel: "25mm",
+        gripDesc: "Four fingers on the 25mm edge, kept straighter than half crimp. No thumb. Alternate with a 3-finger drag (pinky off) every other board day.",
+        sets: 5,
+        hangDuration: 10,
+        restBetweenSets: 150,
+        intensity: "~90% effort",
+        note: "Lowest pulley load, so this is where you can pull hardest. Same rule: first two board days, 3 sets.",
+      },
+      {
+        id: 5,
+        phase: "repeat",
+        name: "Repeaters — Half Crimp",
+        grip: "Half Crimp",
+        holdLabel: "20mm",
+        gripDesc: "Same half crimp on the 20mm edge. Pull for 7s, let go for 3s, repeat. Feet stay on the floor the whole time.",
+        sets: 3,
+        reps: 6,
+        hangDuration: 7,
+        offDuration: 3,
+        restBetweenSets: 180,
+        intensity: "60–70% effort",
+        note: "This stands in for the volume you'd get climbing. Steady, not maxed — the last rep of the last set should be hard but still clean. Shake out during the 3s off.",
+      },
+      {
+        id: 6,
+        phase: "pull",
+        name: "Pull-Ups on Jugs",
+        grip: "Jugs",
+        holdLabel: "Jugs",
+        gripDesc: "Hangboard jugs, shoulder-width. Dead hang with shoulders engaged, pull chin over, 3s down.",
+        sets: 3,
+        hangDuration: 40,
+        restBetweenSets: 120,
+        intensity: "5–8 reps, 2 in reserve",
+        note: "Bodyweight only — weighted pull-ups stay on Sunday. Do your reps, then tap SKIP to start the rest.",
+      },
+    ];
+
     const READY_SECONDS = 10;     // time to get on the edge after pressing start
     const BETWEEN_EXERCISES = 90; // rest when switching grips
     const COUNTDOWN_BEEPS = 3;    // beeps in the last N seconds before a hang
@@ -100,25 +189,102 @@
     function buildSteps(protocol) {
       const steps = [{ type: "ready", exIdx: 0, set: 1, duration: READY_SECONDS }];
       protocol.forEach((ex, exIdx) => {
+        const reps = ex.reps || 1;
         for (let set = 1; set <= ex.sets; set++) {
-          steps.push({ type: "hang", exIdx, set, duration: ex.hangDuration });
+          for (let rep = 1; rep <= reps; rep++) {
+            steps.push({ type: "hang", exIdx, set, rep, duration: ex.hangDuration });
+            if (rep < reps) steps.push({ type: "off", exIdx, set, rep: rep + 1, duration: ex.offDuration });
+          }
           const lastSet = set === ex.sets;
           if (lastSet && exIdx === protocol.length - 1) continue;
           steps.push(lastSet
-            ? { type: "between", exIdx: exIdx + 1, set: 1, duration: BETWEEN_EXERCISES }
-            : { type: "rest", exIdx, set: set + 1, duration: ex.restBetweenSets });
+            ? { type: "between", exIdx: exIdx + 1, set: 1, rep: 1, duration: BETWEEN_EXERCISES }
+            : { type: "rest", exIdx, set: set + 1, rep: 1, duration: ex.restBetweenSets });
         }
       });
       return steps;
     }
 
-    const STEPS = buildSteps(PROTOCOL);
-    const TOTAL_SECONDS = STEPS.reduce((sum, s) => sum + s.duration, 0);
+    function makeProtocol(exercises, extra) {
+      const steps = buildSteps(exercises);
+      return { exercises, steps, total: steps.reduce((sum, s) => sum + s.duration, 0), ...extra };
+    }
+
+    const PROTOCOLS = {
+      climb: makeProtocol(PROTOCOL, {
+        screen: "intro",
+        title: "No-Hang", subtitle: "Protocol", color: "#fb923c",
+        blurb: "Climbing-day version, based on Emil Abrahamsson's isometric pulling method. Do it as the last part of your warm-up, then go climb — so your rest days stay rest days.",
+        boxes: [
+          ["#fb923c", "HOW TO", "Feet on the floor, pull DOWN into the edge to the target effort — ramp up over ~2s, never jerk. Engage your shoulder and core throughout."],
+          ["#4ade80", "WHEN", "On climbing days only, after 5–10 min of general warm-up (pulse raiser, easy arm circles, a few jugs). 2–3× per week = every climbing day, or skip it on the day you plan to go hardest. Never on rest days."],
+          ["#facc15", "NEXT-MORNING CHECK", "Fingers feel normal → keep going. Stiff or achy → drop to 2 sets per exercise next time. Still achy → skip the working sets for a week. Only add a 4th set after 3+ weeks of normal mornings."],
+        ],
+        doneText: "That's your warm-up done — go climb. Do the next-morning check tomorrow and adjust next session's sets if your fingers feel off.",
+      }),
+      board: makeProtocol(BOARD_PROTOCOL, {
+        screen: "board",
+        title: "Board Day", subtitle: "Session", color: "#f87171",
+        blurb: "For a climbing day when you can't get to the wall. A full finger session in the same no-hang style: a longer warm-up ramp, more max sets, repeaters to replace climbing volume, then pull-ups.",
+        boxes: [
+          ["#4ade80", "WHEN", "Only in place of a climbing day (Sun / Wed / Fri) — never on top of one, and never on a rest day. Don't also do the climbing-day hangs; this includes them."],
+          ["#fb923c", "BEFORE YOU START", "10 min general warm-up: pulse raiser (skipping, jumping jacks), arm circles, 10 scap pulls on the jugs, 5 easy pull-ups."],
+          ["#f87171", "HOW TO", "Feet on the floor, pull DOWN into the edge — ramp up over ~2s, never jerk. On repeaters keep your feet down and just let go for the 3s off."],
+          ["#facc15", "NEXT-MORNING CHECK", "Same rules as climbing days. First two board days, only do 3 of the 5 max sets per grip. Fingers fine after that → do all 5."],
+        ],
+        doneText: "Board day done. Easy forearm stretches if you like, then call it. Do the next-morning check tomorrow.",
+      }),
+    };
+
+    function holdText(ex) {
+      return ex.holdLabel.endsWith("mm") ? `${ex.holdLabel} edge` : ex.holdLabel;
+    }
+
+    function setsText(ex) {
+      const work = ex.reps ? `${ex.reps} × ${ex.hangDuration}s on / ${ex.offDuration}s off` : ex.phase === "pull" ? ex.intensity : `${ex.hangDuration}s`;
+      return `${ex.sets} sets × ${work} — ${holdText(ex)} — rest ${ex.restBetweenSets}s`;
+    }
+
+    function ProtocolIntro({ proto, onStart }) {
+      return (
+        <div className="fade-in" style={{ maxWidth: 480, width: "100%", padding: "32px 20px" }}>
+          <div style={{ fontFamily: "'Unbounded', sans-serif", fontSize: "2rem", lineHeight: 1.1, marginBottom: 8 }}>
+            {proto.title}<br /><span style={{ color: proto.color }}>{proto.subtitle}</span>
+          </div>
+          <div style={{ color: "#888", fontSize: "0.78rem", marginBottom: 32, lineHeight: 1.7 }}>
+            {proto.blurb} ~{Math.round(proto.total / 60)} min.
+          </div>
+
+          <div style={{ marginBottom: 28 }}>
+            {proto.exercises.map((ex, i) => (
+              <div key={ex.id} style={{ display: "flex", gap: 12, marginBottom: 16, alignItems: "flex-start" }}>
+                <div style={{ width: 28, height: 28, borderRadius: 4, background: PHASES[ex.phase].color + "22", border: `1px solid ${PHASES[ex.phase].color}44`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: PHASES[ex.phase].color, fontSize: "0.7rem", fontWeight: 500 }}>{i + 1}</div>
+                <div>
+                  <div style={{ fontSize: "0.82rem", fontWeight: 500, color: "#e0e0e0" }}>{ex.name}</div>
+                  <div style={{ fontSize: "0.7rem", color: "#666", marginTop: 2 }}>{setsText(ex)}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {proto.boxes.map(([c, label, text], i) => (
+            <div key={label} style={{ background: "#111", border: "1px solid #222", borderRadius: 8, padding: "14px 16px", marginBottom: i === proto.boxes.length - 1 ? 28 : 12, fontSize: "0.72rem", color: "#888", lineHeight: 1.7 }}>
+              <span style={{ color: c }}>{label}: </span>{text}
+            </div>
+          ))}
+
+          <button className="btn" onClick={onStart} style={{ width: "100%", padding: "16px", background: proto.color, color: "#0a0a0a", fontSize: "0.9rem", fontWeight: 600, borderRadius: 6 }}>
+            START SESSION →
+          </button>
+        </div>
+      );
+    }
 
     const STEP_TEXT = {
       ready:   { tag: "GET READY",     title: "Get On The Edge" },
       rest:    { tag: "REST",          title: "Recover" },
       between: { tag: "NEXT EXERCISE", title: "Change Grip" },
+      off:     { tag: "OFF",           title: "Let Go — Shake Out" },
     };
 
     function formatTime(totalSeconds) {
@@ -514,6 +680,8 @@
       // All timing lives in this ref. Time is measured against a deadline on the
       // monotonic clock, so it never drifts and keeps counting correctly when
       // the browser throttles timers in a background tab.
+      const protoRef = useRef(PROTOCOLS.climb);
+      const steps = () => protoRef.current.steps;
       const engine = useRef({ stepIdx: 0, deadline: 0, remainingMs: 0, running: false, elapsedMs: 0, lastTick: 0, lastBeep: null });
 
       const transitionCue = useCallback((prev, next) => {
@@ -540,18 +708,18 @@
         // if the tab was asleep). Only cue transitions that are happening now.
         while (now >= e.deadline) {
           const late = now - e.deadline;
-          if (e.stepIdx >= STEPS.length - 1) { finish(); return; }
-          const prev = STEPS[e.stepIdx];
+          if (e.stepIdx >= steps().length - 1) { finish(); return; }
+          const prev = steps()[e.stepIdx];
           e.stepIdx += 1;
-          const next = STEPS[e.stepIdx];
+          const next = steps()[e.stepIdx];
           e.deadline += next.duration * 1000;
           if (late < 1000) transitionCue(prev, next);
         }
         e.remainingMs = e.deadline - now;
 
-        const step = STEPS[e.stepIdx];
+        const step = steps()[e.stepIdx];
         const sec = Math.ceil(e.remainingMs / 1000);
-        if (step.type !== "hang" && sec >= 1 && sec <= COUNTDOWN_BEEPS) {
+        if (step.type !== "hang" && step.type !== "off" && sec >= 1 && sec <= COUNTDOWN_BEEPS) {
           const key = `${e.stepIdx}:${sec}`;
           if (e.lastBeep !== key) { e.lastBeep = key; cue("tick"); }
         }
@@ -571,18 +739,19 @@
       const jumpTo = useCallback((idx) => {
         const e = engine.current;
         const now = performance.now();
-        const prev = STEPS[e.stepIdx];
+        const prev = steps()[e.stepIdx];
         e.stepIdx = idx;
-        e.remainingMs = STEPS[idx].duration * 1000;
+        e.remainingMs = steps()[idx].duration * 1000;
         e.deadline = now + e.remainingMs;
         e.lastTick = now;
         e.lastBeep = null;
-        if (e.running) transitionCue(prev, STEPS[idx]);
+        if (e.running) transitionCue(prev, steps()[idx]);
         rerender();
       }, [rerender, transitionCue]);
 
-      const startSession = () => {
+      const startSession = (id) => {
         unlock();
+        protoRef.current = PROTOCOLS[id];
         const now = performance.now();
         engine.current = { stepIdx: 0, deadline: now + READY_SECONDS * 1000, remainingMs: READY_SECONDS * 1000, running: true, elapsedMs: 0, lastTick: now, lastBeep: null };
         setScreen("session");
@@ -607,21 +776,21 @@
 
       const skip = useCallback(() => {
         const e = engine.current;
-        if (e.stepIdx >= STEPS.length - 1) { finish(); return; }
+        if (e.stepIdx >= steps().length - 1) { finish(); return; }
         jumpTo(e.stepIdx + 1);
       }, [finish, jumpTo]);
 
       // Restart the current step, or go to the previous one if it only just started.
       const back = useCallback(() => {
         const e = engine.current;
-        const spentMs = STEPS[e.stepIdx].duration * 1000 - e.remainingMs;
+        const spentMs = steps()[e.stepIdx].duration * 1000 - e.remainingMs;
         jumpTo(spentMs > 2000 || e.stepIdx === 0 ? e.stepIdx : e.stepIdx - 1);
       }, [jumpTo]);
 
       const endSession = () => {
         if (!window.confirm("End this session?")) return;
         engine.current.running = false;
-        setScreen("intro");
+        setScreen(protoRef.current.screen);
       };
 
       useEffect(() => {
@@ -636,14 +805,16 @@
       }, [screen, toggle, skip, back]);
 
       const e        = engine.current;
+      const P        = protoRef.current;
+      const STEPS    = P.steps;
       const step     = STEPS[e.stepIdx];
-      const ex       = PROTOCOL[step.exIdx];
+      const ex       = P.exercises[step.exIdx];
       const isHang   = step.type === "hang";
       const color    = isHang ? PHASES[ex.phase].color : PHASES.rest.color;
       const secsLeft = Math.max(0, Math.ceil(e.remainingMs / 1000));
       const fraction = e.remainingMs / (step.duration * 1000);
       const doneSets = step.set - 1;
-      const sessionProgress = (STEPS.slice(0, e.stepIdx).reduce((sum, s) => sum + s.duration, 0) + step.duration - e.remainingMs / 1000) / TOTAL_SECONDS;
+      const sessionProgress = (STEPS.slice(0, e.stepIdx).reduce((sum, s) => sum + s.duration, 0) + step.duration - e.remainingMs / 1000) / P.total;
 
       return (
         <div style={{ minHeight: "100vh", background: "#0a0a0a", color: "#f0f0f0", fontFamily: "'DM Mono', monospace", display: "flex", flexDirection: "column", alignItems: "center" }}>
@@ -670,9 +841,9 @@
           </div>
 
           {/* Section tabs */}
-          {(screen === "intro" || screen === "strength") && (
+          {(screen === "intro" || screen === "board" || screen === "strength") && (
             <div style={{ width: "100%", maxWidth: 480, padding: "16px 20px 0", display: "flex", gap: 6 }}>
-              {[["intro", "Hangboard", "#fb923c"], ["strength", "Strength", "#60a5fa"]].map(([id, label, c]) => (
+              {[["intro", "Climb Day", "#fb923c"], ["board", "Board Day", "#f87171"], ["strength", "Strength", "#60a5fa"]].map(([id, label, c]) => (
                 <button key={id} className="btn" onClick={() => { setScreen(id); window.scrollTo(0, 0); }} style={{ flex: 1, padding: "10px 8px", background: screen === id ? c + "22" : "transparent", color: screen === id ? c : "#555", border: `1px solid ${screen === id ? c + "66" : "#1e1e1e"}`, fontSize: "0.7rem" }}>
                   {label}
                 </button>
@@ -683,48 +854,9 @@
           {/* ── STRENGTH ── */}
           {screen === "strength" && <StrengthView cue={cue} unlock={unlock} />}
 
-          {/* ── INTRO ── */}
-          {screen === "intro" && (
-            <div className="fade-in" style={{ maxWidth: 480, width: "100%", padding: "32px 20px" }}>
-              <div style={{ fontFamily: "'Unbounded', sans-serif", fontSize: "2rem", lineHeight: 1.1, marginBottom: 8 }}>
-                No-Hang<br /><span style={{ color: "#fb923c" }}>Protocol</span>
-              </div>
-              <div style={{ color: "#888", fontSize: "0.78rem", marginBottom: 32, lineHeight: 1.7 }}>
-                Climbing-day version, based on Emil Abrahamsson's isometric pulling method. Do it as the last part of your warm-up, then go climb — so your rest days stay rest days. ~{Math.round(TOTAL_SECONDS / 60)} min.
-              </div>
-
-              <div style={{ marginBottom: 28 }}>
-                {PROTOCOL.map((ex, i) => (
-                  <div key={ex.id} style={{ display: "flex", gap: 12, marginBottom: 16, alignItems: "flex-start" }}>
-                    <div style={{ width: 28, height: 28, borderRadius: 4, background: PHASES[ex.phase].color + "22", border: `1px solid ${PHASES[ex.phase].color}44`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: PHASES[ex.phase].color, fontSize: "0.7rem", fontWeight: 500 }}>{i + 1}</div>
-                    <div>
-                      <div style={{ fontSize: "0.82rem", fontWeight: 500, color: "#e0e0e0" }}>{ex.name}</div>
-                      <div style={{ fontSize: "0.7rem", color: "#666", marginTop: 2 }}>{ex.sets} sets × {ex.hangDuration}s — {ex.holdLabel} edge — rest {ex.restBetweenSets}s</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div style={{ background: "#111", border: "1px solid #222", borderRadius: 8, padding: "14px 16px", marginBottom: 12, fontSize: "0.72rem", color: "#888", lineHeight: 1.7 }}>
-                <span style={{ color: "#fb923c" }}>HOW TO: </span>
-                Feet on the floor, pull DOWN into the edge to the target effort — ramp up over ~2s, never jerk. Engage your shoulder and core throughout.
-              </div>
-
-              <div style={{ background: "#111", border: "1px solid #222", borderRadius: 8, padding: "14px 16px", marginBottom: 12, fontSize: "0.72rem", color: "#888", lineHeight: 1.7 }}>
-                <span style={{ color: "#4ade80" }}>WHEN: </span>
-                On climbing days only, after 5–10 min of general warm-up (pulse raiser, easy arm circles, a few jugs). 2–3× per week = every climbing day, or skip it on the day you plan to go hardest. Never on rest days.
-              </div>
-
-              <div style={{ background: "#111", border: "1px solid #222", borderRadius: 8, padding: "14px 16px", marginBottom: 28, fontSize: "0.72rem", color: "#888", lineHeight: 1.7 }}>
-                <span style={{ color: "#facc15" }}>NEXT-MORNING CHECK: </span>
-                Fingers feel normal → keep going. Stiff or achy → drop to 2 sets per exercise next time. Still achy → skip the working sets for a week. Only add a 4th set after 3+ weeks of normal mornings.
-              </div>
-
-              <button className="btn" onClick={startSession} style={{ width: "100%", padding: "16px", background: "#fb923c", color: "#0a0a0a", fontSize: "0.9rem", fontWeight: 600, borderRadius: 6 }}>
-                START SESSION →
-              </button>
-            </div>
-          )}
+          {/* ── HANG PROTOCOL INTROS ── */}
+          {screen === "intro" && <ProtocolIntro proto={PROTOCOLS.climb} onStart={() => startSession("climb")} />}
+          {screen === "board" && <ProtocolIntro proto={PROTOCOLS.board} onStart={() => startSession("board")} />}
 
           {/* ── SESSION ── */}
           {screen === "session" && (
@@ -744,7 +876,7 @@
                 <>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
                     <div style={{ background: color, color: "#0a0a0a", fontSize: "0.75rem", fontWeight: 700, padding: "3px 10px", borderRadius: 3, letterSpacing: "0.05em" }}>
-                      {ex.holdLabel} EDGE
+                      {holdText(ex).toUpperCase()}
                     </div>
                     <div style={{ fontSize: "0.7rem", color: "#555" }}>{ex.grip} · {ex.intensity}</div>
                   </div>
@@ -771,7 +903,7 @@
                   ))}
                 </div>
                 <div style={{ fontSize: "0.68rem", color: "#555", marginTop: 8, letterSpacing: "0.1em" }}>
-                  EXERCISE {step.exIdx + 1} / {PROTOCOL.length} · SET {step.set} / {ex.sets}
+                  EXERCISE {step.exIdx + 1} / {P.exercises.length} · SET {step.set} / {ex.sets}{ex.reps ? ` · REP ${step.rep} / ${ex.reps}` : ""}
                 </div>
               </div>
 
@@ -786,15 +918,15 @@
               {!isHang && (
                 <div style={{ background: "#111", border: "1px solid #1e2a1e", borderRadius: 8, padding: "14px 16px", marginBottom: 24 }}>
                   <div style={{ fontSize: "0.6rem", color: "#444", letterSpacing: "0.15em", marginBottom: 10 }}>
-                    {step.type === "rest" ? "NEXT HANG" : "NEXT EXERCISE"}
+                    {step.type === "off" ? "NEXT REP" : step.type === "rest" ? "NEXT SET" : "NEXT EXERCISE"}
                   </div>
                   <div style={{ fontSize: "0.88rem", fontWeight: 500, color: "#e0e0e0", marginBottom: 8 }}>{ex.name}</div>
                   <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
                     <div style={{ background: PHASES[ex.phase].color, color: "#0a0a0a", fontSize: "0.7rem", fontWeight: 700, padding: "2px 8px", borderRadius: 3 }}>
-                      {ex.holdLabel} EDGE
+                      {holdText(ex).toUpperCase()}
                     </div>
                     <div style={{ fontSize: "0.7rem", color: "#555" }}>
-                      Set {step.set} / {ex.sets} · {ex.hangDuration}s · {ex.intensity}
+                      Set {step.set} / {ex.sets}{ex.reps ? ` · rep ${step.rep} / ${ex.reps}` : ""} · {ex.hangDuration}s · {ex.intensity}
                     </div>
                   </div>
                   <div style={{ fontSize: "0.7rem", color: "#555", lineHeight: 1.6 }}>
@@ -828,9 +960,9 @@
               <div style={{ fontFamily: "'Unbounded', sans-serif", fontSize: "1.8rem", color: "#e879f9", marginBottom: 12 }}>Session Done</div>
               <div style={{ color: "#666", fontSize: "0.78rem", marginBottom: 8 }}>Total time: {formatTime(e.elapsedMs / 1000)}</div>
               <div style={{ color: "#555", fontSize: "0.72rem", lineHeight: 1.8, margin: "16px auto 40px", maxWidth: 300 }}>
-                That's your warm-up done — go climb. Do the next-morning check tomorrow and adjust next session's sets if your fingers feel off.
+                {P.doneText}
               </div>
-              <button className="btn" onClick={() => setScreen("intro")} style={{ padding: "14px 32px", background: "#e879f9", color: "#0a0a0a", borderRadius: 6 }}>
+              <button className="btn" onClick={() => setScreen(P.screen)} style={{ padding: "14px 32px", background: "#e879f9", color: "#0a0a0a", borderRadius: 6 }}>
                 BACK TO START
               </button>
             </div>
